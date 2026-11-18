@@ -56,7 +56,7 @@ class TrialController extends AdminInvitationController
 
         return view('coba.builder', [
             'invitation' => $invitation,
-            'templates'  => collect([$template]),
+            'templates'  => Template::visibleOrdered()->whereNotNull('demo_slug')->get(),
             'template'   => $template,
         ]);
     }
@@ -80,4 +80,4 @@ class TrialController extends AdminInvitationController
 
         return $this->previewResponse($html);
     }
-}   
+}

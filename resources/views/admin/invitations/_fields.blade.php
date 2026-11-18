@@ -14,21 +14,22 @@
     $selTemplate = (int) $v('template_id');
 @endphp
 
-    <h2 class="sub">Umum</h2>
-    @if ($builder)
-        <input type="hidden" name="template_id" value="{{ $selTemplate }}">
-    @else
+<div class="fstep" data-step="1" data-label="Umum">
+    <h2 class="sub">Informasi umum</h2>
     <div class="field">
-        <label for="template_id">Template</label>
+        <label for="template_id">{{ $builder ? 'Tema visual (template)' : 'Template' }}</label>
         <select id="template_id" name="template_id" required>
             <option value="">Pilih template</option>
             @foreach ($templates as $t)
                 <option value="{{ $t->id }}" {{ $selTemplate === $t->id ? 'selected' : '' }}>{{ $t->name }}</option>
             @endforeach
         </select>
-        <small>Hanya template yang punya Alamat demo.</small>
+        @unless ($builder)
+            <small>Hanya template yang punya Alamat demo.</small>
+        @else
+            <small>Ganti tema kapan saja, pratinjau di sebelah kanan ikut berubah.</small>
+        @endunless
     </div>
-    @endif
     @unless ($builder)
     <div class="field">
         <label for="code">Alamat undangan</label>
@@ -52,7 +53,9 @@
         <label for="verse_source">Sumber kutipan (boleh kosong)</label>
         <input id="verse_source" type="text" name="verse_source" value="{{ $v('verse.source') }}" maxlength="100">
     </div>
+</div>
 
+<div class="fstep" data-step="2" data-label="Mempelai">
     @foreach ([0 => 'Mempelai Pria', 1 => 'Mempelai Wanita'] as $i => $judul)
         <h2 class="sub">{{ $judul }}</h2>
         <div class="field">
@@ -74,7 +77,9 @@
             <input type="text" name="couple[{{ $i }}][parents]" value="{{ $v("couple.$i.parents") }}" maxlength="200" placeholder="Putra pertama dari Bapak ... & Ibu ...">
         </div>
     @endforeach
+</div>
 
+<div class="fstep" data-step="3" data-label="Acara">
     @foreach ([0 => 'Acara 1 (wajib)', 1 => 'Acara 2 (boleh kosong)'] as $i => $judul)
         <h2 class="sub">{{ $judul }}</h2>
         <div class="field">
@@ -84,7 +89,7 @@
         <div class="grid2">
             <div class="field">
                 <label>Mulai</label>
-                <input type="datetime-local" name="events[{{ $i }}][start]" value="{{ $v("events.$i.start") }}">
+                <input type="datetime-local" name="events[{{ $i }}][start]" value="{{ $v("events.$i.start") }}" {{ $i === 0 ? 'required' : '' }}>
             </div>
             <div class="field">
                 <label>Selesai</label>
@@ -93,17 +98,70 @@
         </div>
         <div class="field">
             <label>Nama tempat</label>
-            <input type="text" name="events[{{ $i }}][place]" value="{{ $v("events.$i.place") }}" maxlength="100">
+            <input type="text" name="events[{{ $i }}][place]" value="{{ $v("events.$i.place") }}" maxlength="100" {{ $i === 0 ? 'required' : '' }}>
         </div>
         <div class="field">
             <label>Alamat</label>
-            <input type="text" name="events[{{ $i }}][address]" value="{{ $v("events.$i.address") }}" maxlength="200">
+            <input type="text" name="events[{{ $i }}][address]" value="{{ $v("events.$i.address") }}" maxlength="200" {{ $i === 0 ? 'required' : '' }}>
         </div>
         <div class="field">
             <label>Lokasi untuk peta (boleh kosong)</label>
             <input type="text" name="events[{{ $i }}][maps_query]" value="{{ $v("events.$i.maps_query") }}" maxlength="150" placeholder="Kalau kosong, dipakai nama tempat + alamat">
         </div>
     @endforeach
+</div>
+
+<div class="fstep" data-step="4" data-label="Hadiah">
+<h2 class="sub">Kado digital (boleh kosong)</h2>
+<p class="muted" style="margin-bottom:12px">Isi nama bank/dompet digital, nomor, dan nama pemilik sekaligus. Baris yang tidak lengkap tidak diterima.</p>
+@foreach (range(0, 2) as $i)
+    <div class="card-sec">
+        <div class="grid2">
+            <div class="field">
+                <label>Bank / dompet digital</label>
+                <input type="text" name="gifts[{{ $i }}][bank]" value="{{ $v("gifts.$i.bank") }}" maxlength="40" placeholder="BCA">
+            </div>
+            <div class="field">
+                <label>Nomor</label>
+                <input type="text" name="gifts[{{ $i }}][number]" value="{{ $v("gifts.$i.number") }}" maxlength="40" placeholder="1234567890">
+            </div>
+        </div>
+        <div class="field">
+            <label>Atas nama</label>
+            <input type="text" name="gifts[{{ $i }}][holder]" value="{{ $v("gifts.$i.holder") }}" maxlength="80">
+        </div>
+    </div>
+@endforeach
+
+    <div class="field">
+        <label for="gift_address">Alamat kirim kado (boleh kosong)</label>
+        <input id="gift_address" type="text" name="gift_address" value="{{ $v('gift_address') }}" maxlength="200">
+    </div>
+</div>
+
+<div class="fstep" data-step="5" data-label="Cerita">
+<h2 class="sub">Kisah cinta (boleh kosong)</h2>
+@foreach (range(0, 3) as $i)
+    <div class="card-sec">
+        <div class="grid2">
+            <div class="field">
+                <label>Tahun / waktu</label>
+                <input type="text" name="story[{{ $i }}][when]" value="{{ $v("story.$i.when") }}" maxlength="20" placeholder="2019">
+            </div>
+            <div class="field">
+                <label>Judul</label>
+                <input type="text" name="story[{{ $i }}][title]" value="{{ $v("story.$i.title") }}" maxlength="60" placeholder="Pertemuan Pertama">
+            </div>
+        </div>
+        <div class="field">
+            <label>Cerita</label>
+            <textarea name="story[{{ $i }}][text]" rows="2" maxlength="400">{{ $v("story.$i.text") }}</textarea>
+        </div>
+    </div>
+@endforeach
+</div>
+
+<div class="fstep" data-step="6" data-label="Galeri">
 <h2 class="sub">Foto</h2>
 <p class="muted" style="margin-bottom:14px">JPG, PNG, atau WEBP, maksimal 4 MB per foto. Foto dikecilkan otomatis dan data lokasinya dihapus.</p>
 
@@ -137,46 +195,6 @@
     <input type="file" name="gallery[]" accept="image/jpeg,image/png,image/webp" multiple>
     <small>Boleh pilih beberapa foto sekaligus. Foto baru ditambahkan setelah foto yang sudah ada.</small>
 </div>
-<h2 class="sub">Kisah cinta (boleh kosong)</h2>
-@foreach (range(0, 3) as $i)
-    <div class="card-sec">
-        <div class="grid2">
-            <div class="field">
-                <label>Tahun / waktu</label>
-                <input type="text" name="story[{{ $i }}][when]" value="{{ $v("story.$i.when") }}" maxlength="20" placeholder="2019">
-            </div>
-            <div class="field">
-                <label>Judul</label>
-                <input type="text" name="story[{{ $i }}][title]" value="{{ $v("story.$i.title") }}" maxlength="60" placeholder="Pertemuan Pertama">
-            </div>
-        </div>
-        <div class="field">
-            <label>Cerita</label>
-            <textarea name="story[{{ $i }}][text]" rows="2" maxlength="400">{{ $v("story.$i.text") }}</textarea>
-        </div>
-    </div>
-@endforeach
-
-<h2 class="sub">Kado digital (boleh kosong)</h2>
-<p class="muted" style="margin-bottom:12px">Isi nama bank/dompet digital, nomor, dan nama pemilik sekaligus. Baris yang tidak lengkap tidak diterima.</p>
-@foreach (range(0, 2) as $i)
-    <div class="card-sec">
-        <div class="grid2">
-            <div class="field">
-                <label>Bank / dompet digital</label>
-                <input type="text" name="gifts[{{ $i }}][bank]" value="{{ $v("gifts.$i.bank") }}" maxlength="40" placeholder="BCA">
-            </div>
-            <div class="field">
-                <label>Nomor</label>
-                <input type="text" name="gifts[{{ $i }}][number]" value="{{ $v("gifts.$i.number") }}" maxlength="40" placeholder="1234567890">
-            </div>
-        </div>
-        <div class="field">
-            <label>Atas nama</label>
-            <input type="text" name="gifts[{{ $i }}][holder]" value="{{ $v("gifts.$i.holder") }}" maxlength="80">
-        </div>
-    </div>
-@endforeach
 
 <h2 class="sub">Musik latar (boleh kosong)</h2>
 @php
@@ -220,12 +238,10 @@
     <small>Format MP4 atau WebM, maksimal 20 MB, sebaiknya 10 sampai 20 detik tanpa suara. Jika diisi, video menggantikan foto latar.</small>
 </div>
 @endunless
+</div>
 
-    <h2 class="sub">Lainnya</h2>
-    <div class="field">
-        <label for="gift_address">Alamat kirim kado (boleh kosong)</label>
-        <input id="gift_address" type="text" name="gift_address" value="{{ $v('gift_address') }}" maxlength="200">
-    </div>
+<div class="fstep" data-step="7" data-label="Selesai">
+    <h2 class="sub">Konfirmasi dan penutup</h2>
     <div class="field">
         <label for="rsvp_deadline">Batas konfirmasi kehadiran (boleh kosong)</label>
         <input id="rsvp_deadline" type="text" name="rsvp_deadline" value="{{ $v('rsvp_deadline') }}" maxlength="40" placeholder="Kosong = 7 hari sebelum acara">
@@ -234,3 +250,4 @@
         <label for="closing">Kalimat penutup</label>
         <textarea id="closing" name="closing" rows="3" maxlength="600" required>{{ $v('closing') }}</textarea>
     </div>
+</div>

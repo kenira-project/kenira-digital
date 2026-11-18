@@ -3,6 +3,7 @@
     <div class="pv-head">
         <strong>Pratinjau</strong>
         <span class="pv-status" id="pvStatus">Memuat...</span>
+        <button type="button" class="pv-cover" id="pvCover" aria-pressed="false">Lihat sampul</button>
         <button type="button" class="pv-close" id="pvClose" aria-label="Tutup pratinjau">&times;</button>
     </div>
     <div class="pv-phone"><iframe id="pvFrame" title="Pratinjau undangan" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></div>
@@ -24,7 +25,7 @@
     var videoPath = null;     // video yang baru dipilih, sudah diunggah sementara
     var photos = {};          // {0: dataUrl, 1: dataUrl} foto mempelai yang baru dipilih
     var gallery = [];         // data URL foto galeri yang baru dipilih
-    var timer = null, seq = 0, ctrl = null, lastY = 0;
+    var timer = null, seq = 0, ctrl = null, lastY = 0, showCover = false, lastSec = null;
 
     function setStatus(t) { statusEl.textContent = t; }
 
@@ -57,6 +58,7 @@
         Object.keys(photos).forEach(function (i) { fd.append('preview_photo[' + i + ']', photos[i]); });
         gallery.forEach(function (g) { fd.append('preview_gallery[]', g); });
         if (videoPath) fd.append('preview_video', videoPath);
+        if (showCover) fd.append('show_cover', '1');
         return fd;
     }
 
@@ -140,6 +142,33 @@
         }).catch(function () { videoPath = null; setStatus('Video gagal diunggah'); });
     });
 
+    /* Pratinjau melompat ke bagian undangan yang sesuai dengan isian yang sedang Anda edit */
+    function sectionFor(name) {
+        if (/^(couple|photo)/.test(name) || name === 'names_short') return 'mempelai';
+        if (/^events/.test(name)) return 'acara';
+        if (/^story/.test(name)) return 'kisah';
+        if (/^(gifts|gift_address)/.test(name)) return 'kado';
+        if (/^gallery/.test(name)) return 'galeri';
+        if (/^(opening|verse)/.test(name)) return 'home';
+        if (/^rsvp_deadline/.test(name)) return 'rsvp';
+        if (/^closing/.test(name)) return 'penutup';
+        return null;
+    }
+    function goTo(id) {
+        try { frame.contentWindow.postMessage({ pvGo: id }, '*'); } catch (err) {}
+    }
+    document.addEventListener('pv:go', function (e) {   // dikirim oleh wizard saat berpindah langkah
+        if (showCover) return;
+        lastSec = e.detail;
+        goTo(e.detail);
+    });
+    form.addEventListener('focusin', function (e) {
+        var sec = e.target && e.target.name ? sectionFor(e.target.name) : null;
+        if (!sec || sec === lastSec || showCover) return;
+        lastSec = sec;
+        goTo(sec);
+    });
+
     /* Ingat posisi gulir pratinjau supaya tidak melompat ke atas setiap kali diperbarui */
     window.addEventListener('message', function (e) {
         if (e.source === frame.contentWindow && e.data && typeof e.data.pvScroll === 'number') lastY = e.data.pvScroll;
@@ -150,6 +179,15 @@
     });
 
     /* Layar sempit: pratinjau jadi panel penuh yang dibuka lewat tombol */
+    var coverBtn = document.getElementById('pvCover');
+    if (coverBtn) coverBtn.addEventListener('click', function () {
+        showCover = !showCover;
+        coverBtn.setAttribute('aria-pressed', showCover ? 'true' : 'false');
+        coverBtn.textContent = showCover ? 'Sembunyikan sampul' : 'Lihat sampul';
+        lastY = 0;
+        refresh();
+    });
+
     var toggle = document.getElementById('pvToggle');
     var close = document.getElementById('pvClose');
     if (toggle) toggle.addEventListener('click', function () { box.classList.add('open'); refresh(); });

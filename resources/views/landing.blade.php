@@ -139,7 +139,7 @@
                 <p class="lead">Tamu tanpa batas, nama tamu personal, ucapan dan doa langsung di undangan. Pesan lewat WhatsApp, kami yang mengerjakan.</p>
                 <div class="hero-actions">
                     <a class="btn" href="{{ $orderLink }}">Pesan lewat WhatsApp</a>
-                    <a class="btn btn-ghost" href="#template">Lihat template</a>
+                    <a class="btn btn-ghost" href="#template">Coba buat gratis</a>
                 </div>
                 <ul class="hero-points">
                     <li><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['check'] !!}</svg>Mulai dari {{ $cfg['price_from'] }}</li>
@@ -214,8 +214,10 @@
             <span>
                 @if (! empty($t[2]))
                     <a class="link" href="{{ url('/demo/' . $t[2]) }}" target="_blank" rel="noopener">Lihat demo</a> &middot;
+                    <a class="btn btn-small" href="{{ url('/coba/' . $t[2]) }}" data-coba="{{ $t[2] }}">Buat</a>
+                @else
+                    <a class="link" href="{{ $waLink('Halo ' . $cfg['brand'] . ', saya tertarik dengan template ' . $t[0] . '.') }}">Pilih template</a>
                 @endif
-                <a class="link" href="{{ $waLink('Halo ' . $cfg['brand'] . ', saya tertarik dengan template ' . $t[0] . '.') }}">Pilih template</a>
             </span>
         </div>
     </article>
@@ -370,6 +372,8 @@
 <a class="wa-float" href="{{ $orderLink }}" aria-label="Chat lewat WhatsApp">
     <svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['chat'] !!}</svg><span>Chat</span>
 </a>
+
+@include('partials.coba-overlay')
 
 <script src="{{ asset('js/landing.js') }}" defer></script>
 </body>

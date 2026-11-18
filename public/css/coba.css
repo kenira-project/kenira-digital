@@ -1,4 +1,5 @@
 /* Halaman publik "Coba buat undangan". Gaya form dan pratinjau memakai admin.css. */
+[hidden] { display: none !important; }
 .coba-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 24px; background: var(--brand); color: #fff; }
 .coba-top a { color: #fff; text-decoration: none; }
 .coba-top a:hover { text-decoration: underline; }
@@ -13,3 +14,26 @@
   .coba-top { padding: 12px 16px; }
   .coba-wrap { padding: 20px 16px 90px; }
 }
+
+/* wizard langkah demi langkah */
+form.wizard .fstep { display: none; }
+form.wizard .fstep.active { display: block; }
+.wiz-steps { list-style: none; display: flex; margin: 0 0 18px; padding: 0 0 4px; overflow-x: auto; }
+.wiz-steps li { flex: 1; min-width: 62px; position: relative; }
+.wiz-steps li:not(:last-child)::after { content: ''; position: absolute; top: 18px; left: calc(50% + 22px); right: calc(-50% + 22px); height: 2px; background: var(--line); }
+.wiz-steps li.done:not(:last-child)::after { background: var(--brand); }
+.wiz-steps button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--muted); }
+.wiz-steps .no { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid var(--line); font-weight: 700; font-size: 15px; }
+.wiz-steps .lb { font-size: 12.5px; font-weight: 600; }
+.wiz-steps li.on .no { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 0 0 4px rgba(47, 93, 80, .15); }
+.wiz-steps li.on .lb { color: var(--brand); }
+.wiz-steps li.done .no { background: #e6eee9; border-color: var(--brand); color: var(--brand); }
+.wiz-head { margin-bottom: 6px; }
+.wiz-badge { display: inline-block; background: #e6eee9; color: var(--brand); font-size: 12px; font-weight: 700; letter-spacing: .06em; padding: 4px 12px; border-radius: 999px; }
+.wiz-desc { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; }
+.wiz-nav { display: flex; align-items: center; gap: 12px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+.wiz-nav .sp { flex: 1; }
+.wiz-soon { margin: 10px 0 0; text-align: right; }
+
+/* dibuka di dalam jendela landing page */
+.embed .coba-wrap { padding-top: 18px; }
