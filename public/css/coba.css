@@ -1,0 +1,15 @@
+/* Halaman publik "Coba buat undangan". Gaya form dan pratinjau memakai admin.css. */
+.coba-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 24px; background: var(--brand); color: #fff; }
+.coba-top a { color: #fff; text-decoration: none; }
+.coba-top a:hover { text-decoration: underline; }
+.coba-brand { font-size: 20px; font-weight: 700; }
+.coba-title { opacity: .85; font-size: 15px; }
+.coba-top .sp { flex: 1; }
+.coba-wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 90px; }
+.coba-lead { margin: 0 0 22px; }
+.coba-actions { margin-top: 28px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.coba-actions .muted { margin: 10px 0 0; font-size: 14px; }
+@media (max-width: 600px) {
+  .coba-top { padding: 12px 16px; }
+  .coba-wrap { padding: 20px 16px 90px; }
+}
